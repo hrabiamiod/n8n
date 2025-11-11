@@ -1,0 +1,29 @@
+name: Download n8n Docker Image
+
+on:
+  workflow_dispatch:  # Ręczne uruchomienie
+
+jobs:
+  download-n8n:
+    runs-on: ubuntu-latest
+    
+    steps:
+      - name: Pull n8n image
+        run: |
+          docker pull n8nio/n8n:latest
+      
+      - name: Save image to tar
+        run: |
+          docker save n8nio/n8n:latest -o n8n-image.tar
+          
+      - name: Compress tar (opcjonalnie)
+        run: |
+          gzip n8n-image.tar
+          ls -lh n8n-image.tar.gz
+      
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: n8n-docker-image
+          path: n8n-image.tar.gz
+          retention-days: 1
